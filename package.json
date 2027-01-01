@@ -1,0 +1,16 @@
+{
+  "name": "halma-webseite",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Eine responsive Halma-Webseite mit sechs KI-Schwierigkeitsstufen und Winstreaks.",
+  "scripts": {
+    "dev": "node server.mjs",
+    "start": "node server.mjs",
+    "test": "node --test tests/*.test.js",
+    "check": "node --check server.mjs && node --check src/halma.js && node --check src/difficulties.js && node --check src/stats.js && node --check src/ai.js && node --check src/ai-worker.js && node --check src/app.js && npm test"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
