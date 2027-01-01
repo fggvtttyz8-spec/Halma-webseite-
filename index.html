@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#174f45">
+    <meta name="description" content="Spiele Halma gegen den Computer. Wähle aus sechs Schwierigkeitsstufen und baue deine Siegesserie aus.">
+    <title>Halma – Dein Zug. Deine Strategie.</title>
+    <link rel="stylesheet" href="./styles.css">
+    <script type="module" src="./src/app.js"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand" aria-label="Halma Startseite">
+          <span class="brand-mark" aria-hidden="true">
+            <i></i><i></i><i></i><i></i>
+          </span>
+          <span class="brand-name">HALMA<small>Strategie in jeder Bewegung</small></span>
+        </div>
+        <div class="header-actions">
+          <button class="button button-quiet" id="rules-button" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H11v16H6.5A2.5 2.5 0 0 0 4 21.5zM20 5.5A2.5 2.5 0 0 0 17.5 3H13v16h4.5a2.5 2.5 0 0 1 2.5 2.5z"/></svg>
+            <span>Regeln</span>
+          </button>
+          <button class="button button-primary" id="new-game-button" type="button">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            <span>Neues Spiel</span>
+          </button>
+        </div>
+      </header>
+
+      <main>
+        <section class="hero" aria-labelledby="page-title">
+          <div class="hero-copy">
+            <p class="eyebrow"><span></span> Das klassische Brettspiel</p>
+            <h1 id="page-title">Dein Zug. <em>Deine Strategie.</em></h1>
+            <p>Bringe alle 19 Steine ins gegnerische Camp – mit Klugheit, Sprüngen und dem richtigen Timing.</p>
+          </div>
+          <div class="streak-card">
+            <div class="streak-flame" aria-hidden="true">
+              <svg viewBox="0 0 32 32"><path d="M17.2 2.8c.7 5-2.8 6.7-2.8 10.2 0 1.7 1 3 2.4 3.8-.2-2.8 1.7-4.7 3.2-6.1 2.8 2.8 5.5 6.2 5.5 10.5A9.5 9.5 0 0 1 16 30.7a9.5 9.5 0 0 1-9.5-9.5c0-6.8 6.2-10.2 10.7-18.4Z"/><path class="flame-core" d="M16 18.2c2.4 2.3 3.5 3.8 3.5 5.8a3.5 3.5 0 0 1-7 0c0-1.8 1.2-3.4 3.5-5.8Z"/></svg>
+            </div>
+            <div class="streak-current">
+              <span>Aktuelle Serie</span>
+              <strong><span id="current-streak">0</span> <small>Siege</small></strong>
+            </div>
+            <div class="streak-record">
+              <span>Persönlicher Rekord</span>
+              <strong><span id="best-streak">0</span> Siege</strong>
+            </div>
+          </div>
+        </section>
+
+        <div class="game-layout">
+          <section class="board-panel" aria-label="Halma-Partie">
+            <div class="statusbar">
+              <div class="player-status human-status">
+                <span class="player-avatar human-avatar" aria-hidden="true"></span>
+                <div><strong>Du</strong><small id="human-progress">0 / 19 im Ziel</small></div>
+              </div>
+              <div class="turn-indicator" id="turn-indicator" role="status" aria-live="polite">
+                <span class="turn-dot" aria-hidden="true"></span>
+                <span id="status-text">Du bist am Zug</span>
+              </div>
+              <div class="player-status ai-status">
+                <div><strong>Gegner</strong><small id="ai-progress">0 / 19 im Ziel</small></div>
+                <span class="player-avatar ai-avatar" aria-hidden="true"></span>
+              </div>
+            </div>
+
+            <div class="board-wrap">
+              <div class="board" id="board" role="group" aria-label="Halma-Spielbrett, 16 mal 16 Felder"></div>
+              <div class="thinking-badge" id="thinking-badge" hidden>
+                <span class="spinner" aria-hidden="true"></span>
+                Gegner denkt
+              </div>
+            </div>
+
+            <div class="board-footer">
+              <div>
+                <span class="move-number" id="move-number">Zug 1</span>
+                <span class="last-move" id="last-move">Wähle einen deiner türkisen Steine.</span>
+              </div>
+              <button class="text-button" id="cancel-selection-button" type="button" hidden>Auswahl aufheben</button>
+            </div>
+          </section>
+
+          <aside class="sidebar" aria-label="Spieloptionen">
+            <section class="panel difficulty-panel">
+              <div class="panel-heading">
+                <span class="panel-number">01</span>
+                <div><h2>Schwierigkeit</h2><p>Wie stark soll dein Gegner sein?</p></div>
+              </div>
+              <fieldset class="difficulty-fieldset">
+                <legend class="sr-only">Schwierigkeitsgrad auswählen</legend>
+                <div class="difficulty-grid" id="difficulty-options"></div>
+              </fieldset>
+              <p class="difficulty-description" id="difficulty-description"></p>
+            </section>
+
+            <section class="panel goal-panel">
+              <div class="panel-heading">
+                <span class="panel-number">02</span>
+                <div><h2>Dein Ziel</h2><p>Das obere rechte Camp</p></div>
+              </div>
+              <div class="goal-row">
+                <strong id="goal-count">0<span>/19</span></strong>
+                <span>Steine im Ziel</span>
+              </div>
+              <div class="progress-track" aria-hidden="true"><span id="human-progress-bar"></span></div>
+              <p class="goal-hint">Nur wenn alle 19 Steine angekommen sind, gewinnst du.</p>
+            </section>
+
+            <section class="panel stats-panel">
+              <div class="stats-title"><h2>Deine Bilanz</h2><span>lokal gespeichert</span></div>
+              <dl class="stats-list">
+                <div><dt>Siege</dt><dd id="wins-count">0</dd></div>
+                <div><dt>Niederlagen</dt><dd id="losses-count">0</dd></div>
+                <div><dt>Remis</dt><dd id="draws-count">0</dd></div>
+              </dl>
+              <button class="text-button reset-button" id="reset-stats-button" type="button">Statistik zurücksetzen</button>
+            </section>
+
+            <section class="tip-card">
+              <span class="tip-icon" aria-hidden="true">✦</span>
+              <div><strong>Profi-Tipp</strong><p id="game-tip">Nach einem Sprung darfst du weiterspringen. Du kannst aber auch nach jedem Sprung stoppen.</p></div>
+            </section>
+          </aside>
+        </div>
+      </main>
+
+      <footer class="footer"><span>HALMA</span><span>16 × 16 Felder</span><span>Du gegen den Computer</span></footer>
+    </div>
+
+    <dialog class="modal rules-modal" id="rules-dialog" aria-labelledby="rules-title">
+      <div class="modal-header">
+        <div><p class="eyebrow">So funktioniert’s</p><h2 id="rules-title">Halma-Regeln</h2></div>
+        <button class="icon-button" id="close-rules-button" type="button" aria-label="Regeln schließen">×</button>
+      </div>
+      <div class="rules-grid">
+        <div><span>01</span><strong>Ziehen</strong><p>Pro Zug bewegst du einen Stein auf ein freies Nachbarfeld – in jede der acht Richtungen.</p></div>
+        <div><span>02</span><strong>Springen</strong><p>Springe über einen beliebigen Stein auf das freie Feld direkt dahinter. Mehrfachsprünge sind erlaubt.</p></div>
+        <div><span>03</span><strong>Gewinnen</strong><p>Belege mit allen 19 Steinen das gegnerische Startcamp, bevor dein Gegner sein Ziel erreicht.</p></div>
+      </div>
+      <div class="rules-note"><strong>Gut zu wissen</strong><p>Du darfst nach jedem Sprung stoppen. Eine Niederlage setzt deine aktuelle Siegesserie zurück; ein Remis lässt sie bestehen.</p></div>
+      <form method="dialog"><button class="button button-primary button-full">Verstanden – los geht’s</button></form>
+    </dialog>
+
+    <dialog class="modal result-modal" id="result-dialog" aria-labelledby="result-title">
+      <div class="result-icon" id="result-icon" aria-hidden="true">★</div>
+      <p class="eyebrow" id="result-kicker">Partie beendet</p>
+      <h2 id="result-title">Stark gespielt!</h2>
+      <p id="result-message"></p>
+      <div class="new-record" id="new-record" hidden>Neuer persönlicher Rekord</div>
+      <div class="result-stats">
+        <div><span>Aktuelle Serie</span><strong id="result-streak">0</strong></div>
+        <div><span>Persönlicher Rekord</span><strong id="result-best">0</strong></div>
+      </div>
+      <div class="modal-actions">
+        <button class="button button-primary" id="rematch-button" type="button">Revanche</button>
+        <button class="button button-secondary" id="view-board-button" type="button">Brett ansehen</button>
+      </div>
+    </dialog>
+
+    <div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+  </body>
+</html>
